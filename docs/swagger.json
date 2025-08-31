@@ -1,0 +1,236 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Сервис отложенных уведомлений с поддержкой Redis и RabbitMQ",
+        "title": "Notification Service API",
+        "termsOfService": "http://swagger.io/terms/",
+        "contact": {
+            "name": "API Support",
+            "url": "http://www.swagger.io/support",
+            "email": "support@swagger.io"
+        },
+        "license": {
+            "name": "Apache 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        "version": "1.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/",
+    "paths": {
+        "/": {
+            "get": {
+                "description": "Основная функция для запуска сервиса отложенных уведомлений",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "system"
+                ],
+                "summary": "Запуск сервиса уведомлений",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/notify": {
+            "post": {
+                "description": "Создает новое отложенное уведомление",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Создать уведомление",
+                "parameters": [
+                    {
+                        "description": "Данные уведомления",
+                        "name": "notification",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/notification_internal_application_dto_request.Notification"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/notification_internal_application_dto_response.CreateNotificationResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Неверный формат данных",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Ошибка создания уведомления",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/notify/{id}": {
+            "get": {
+                "description": "Получает статус уведомления по указанному ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Получить статус уведомления",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID уведомления",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/notification_internal_application_dto_response.NotificationStatus"
+                        }
+                    },
+                    "404": {
+                        "description": "Уведомление не найдено",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Удаляет уведомление по указанному ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Удалить уведомление",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID уведомления",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Ошибка удаления уведомления",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "notification_internal_application_dto_request.Notification": {
+            "description": "Структура для создания нового уведомления",
+            "type": "object",
+            "required": [
+                "content",
+                "delayed_time",
+                "type"
+            ],
+            "properties": {
+                "content": {
+                    "description": "@Description Содержимое уведомления\n@example Напоминание о встрече",
+                    "type": "string"
+                },
+                "delayed_time": {
+                    "description": "@Description Время, когда нужно отправить уведомление\n@example 2024-01-15T10:30:00Z",
+                    "type": "string"
+                },
+                "type": {
+                    "description": "@Description Тип уведомления\n@example email",
+                    "type": "string",
+                    "enum": [
+                        "email",
+                        "reminder",
+                        "alert"
+                    ]
+                }
+            }
+        },
+        "notification_internal_application_dto_response.CreateNotificationResponse": {
+            "description": "Структура ответа при создании уведомления",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "@Description Уникальный идентификатор созданного уведомления\n@example notif_1705312200000000000",
+                    "type": "string"
+                },
+                "message": {
+                    "description": "@Description Сообщение о результате операции\n@example Уведомление создано успешно",
+                    "type": "string"
+                }
+            }
+        },
+        "notification_internal_application_dto_response.NotificationStatus": {
+            "description": "Структура статуса уведомления",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "@Description Уникальный идентификатор уведомления\n@example notif_1705312200000000000",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "@Description Статус уведомления (pending, ready)\n@example pending",
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "ApiKeyAuth": {
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
+    }
+}

@@ -1,0 +1,177 @@
+basePath: /
+definitions:
+  notification_internal_application_dto_request.Notification:
+    description: Структура для создания нового уведомления
+    properties:
+      content:
+        description: |-
+          @Description Содержимое уведомления
+          @example Напоминание о встрече
+        type: string
+      delayed_time:
+        description: |-
+          @Description Время, когда нужно отправить уведомление
+          @example 2024-01-15T10:30:00Z
+        type: string
+      type:
+        description: |-
+          @Description Тип уведомления
+          @example email
+        enum:
+        - email
+        - reminder
+        - alert
+        type: string
+    required:
+    - content
+    - delayed_time
+    - type
+    type: object
+  notification_internal_application_dto_response.CreateNotificationResponse:
+    description: Структура ответа при создании уведомления
+    properties:
+      id:
+        description: |-
+          @Description Уникальный идентификатор созданного уведомления
+          @example notif_1705312200000000000
+        type: string
+      message:
+        description: |-
+          @Description Сообщение о результате операции
+          @example Уведомление создано успешно
+        type: string
+    type: object
+  notification_internal_application_dto_response.NotificationStatus:
+    description: Структура статуса уведомления
+    properties:
+      id:
+        description: |-
+          @Description Уникальный идентификатор уведомления
+          @example notif_1705312200000000000
+        type: string
+      status:
+        description: |-
+          @Description Статус уведомления (pending, ready)
+          @example pending
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Сервис отложенных уведомлений с поддержкой Redis и RabbitMQ
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Notification Service API
+  version: "1.0"
+paths:
+  /:
+    get:
+      consumes:
+      - application/json
+      description: Основная функция для запуска сервиса отложенных уведомлений
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Запуск сервиса уведомлений
+      tags:
+      - system
+  /notify:
+    post:
+      consumes:
+      - application/json
+      description: Создает новое отложенное уведомление
+      parameters:
+      - description: Данные уведомления
+        in: body
+        name: notification
+        required: true
+        schema:
+          $ref: '#/definitions/notification_internal_application_dto_request.Notification'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/notification_internal_application_dto_response.CreateNotificationResponse'
+        "400":
+          description: Неверный формат данных
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Ошибка создания уведомления
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Создать уведомление
+      tags:
+      - notifications
+  /notify/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет уведомление по указанному ID
+      parameters:
+      - description: ID уведомления
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Ошибка удаления уведомления
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Удалить уведомление
+      tags:
+      - notifications
+    get:
+      consumes:
+      - application/json
+      description: Получает статус уведомления по указанному ID
+      parameters:
+      - description: ID уведомления
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/notification_internal_application_dto_response.NotificationStatus'
+        "404":
+          description: Уведомление не найдено
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Получить статус уведомления
+      tags:
+      - notifications
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
